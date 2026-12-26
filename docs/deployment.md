@@ -53,7 +53,8 @@ the new address.
   awake uses up to 744. If the hours run out, Render suspends every free service
   until the next month. To stop the checks, disable the workflow on GitHub.
 - Free Open-Meteo limits apply per address, and Render's free services share
-  addresses. If the forecast is often busy, add a key.
+  addresses, so others can use the limit up. The API then switches to the US
+  National Weather Service, which needs no key. A paid Open-Meteo key avoids this.
 - The API runs as one process because its cache is in memory. To scale out, move
   the cache to Redis first.
 
