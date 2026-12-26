@@ -83,6 +83,7 @@ def test_no_road_is_a_readable_422(api, trip, web):
 @pytest.mark.usefixtures("roads")
 def test_forecast_limit_is_a_503(api, trip, web):
     web.get(host="api.open-meteo.com").mock(return_value=httpx.Response(429))
+    web.get(host="digital.weather.gov").respond(503)
     assert api.post("/api/plans", trip, format="json").status_code == 503
 
 
