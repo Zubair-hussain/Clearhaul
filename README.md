@@ -92,12 +92,12 @@ Open http://localhost:5173. On macOS and Linux, use `.venv/bin/python` and
 
 ## Tests and coverage
 
-331 tests in 44 files. Both suites fail below 90% coverage, here and
+332 tests in 44 files. Both suites fail below 90% coverage, here and
 [in CI](https://github.com/Zubair-hussain/Clearhaul/actions/workflows/ci.yml). No test touches the network.
 
 | Suite | Tests | Statements | Branches | Settings |
 | --- | --- | --- | --- | --- |
-| Backend | 189 | 99.9% | 98.3% | [pyproject.toml](backend/pyproject.toml) |
+| Backend | 190 | 99.8% | 97.8% | [pyproject.toml](backend/pyproject.toml) |
 | Frontend | 142 | 99.7% | 94.5% | [vite.config.ts](frontend/vite.config.ts) |
 
 <details>
@@ -106,7 +106,7 @@ Open http://localhost:5173. On macOS and Linux, use `.venv/bin/python` and
 | Source | Tests | Count | Coverage |
 | --- | --- | --- | --- |
 | [risk.py](backend/routing/services/risk.py) | [test_risk.py](backend/tests/test_risk.py) | 41 | 100% |
-| [views.py](backend/routing/views.py), [serializers.py](backend/routing/serializers.py), [exception_handler.py](backend/routing/exception_handler.py) | [test_api.py](backend/tests/test_api.py) | 22 | 100%, 100%, 97% |
+| [views.py](backend/routing/views.py), [serializers.py](backend/routing/serializers.py), [exception_handler.py](backend/routing/exception_handler.py) | [test_api.py](backend/tests/test_api.py) | 23 | 100%, 100%, 94% |
 | [geo.py](backend/routing/services/geo.py) | [test_geo.py](backend/tests/test_geo.py) | 16 | 100% |
 | [weather.py](backend/routing/services/weather.py) | [test_weather.py](backend/tests/test_weather.py) | 15 | 100% |
 | [national_weather.py](backend/routing/services/national_weather.py) | [test_national_weather.py](backend/tests/test_national_weather.py) | 14 | 100% |
