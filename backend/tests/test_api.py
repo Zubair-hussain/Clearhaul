@@ -1,6 +1,7 @@
 """Endpoints, from HTTP request to HTTP response."""
 
 import json
+import logging
 
 import httpx
 import pytest
@@ -37,7 +38,7 @@ def fixture_roads(web):
 
 
 def test_health(api):
-    assert api.get("/api/health").json() == {"status": "ok"}
+    assert api.get("/api/health").json() == {"status": "ok", "version": "local"}
 
 
 @pytest.mark.usefixtures("roads", "calm_weather")
@@ -133,3 +134,30 @@ def test_visitors_behind_a_proxy_have_separate_limits(api, monkeypatch):
         return api.get("/api/places", HTTP_X_FORWARDED_FOR=address).status_code
 
     assert [visit("203.0.113.1"), visit("203.0.113.1"), visit("203.0.113.2")] == [200, 429, 200]
+
+
+@pytest.mark.usefixtures("roads")
+def test_the_log_names_the_cause_without_the_address(api, trip, web, caplog):
+    web.get(host="api.open-meteo.com").respond(429)
+    web.get(host="digital.weather.gov").respond(403)
+    logger = logging.getLogger("routing")
+    logger.addHandler(caplog.handler)
+    try:
+        api.post("/api/plans", trip, format="json")
+    finally:
+        logger.removeHandler(caplog.handler)
+    assert "digital.weather.gov answered 403" in caplog.text
+    assert "listLatLon" not in caplog.text
+
+
+def test_the_log_names_the_cause_without_coordinates(api, trip, web, caplog):
+    web.get(host="api.open-meteo.com").respond(429)
+    web.get(host="digital.weather.gov").respond(403)
+    logger = logging.getLogger("routing")
+    logger.addHandler(caplog.handler)
+    try:
+        api.post("/api/plans", trip, format="json")
+    finally:
+        logger.removeHandler(caplog.handler)
+    assert "digital.weather.gov answered 403" in caplog.text
+    assert "41." not in caplog.text
