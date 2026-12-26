@@ -6,6 +6,8 @@ Weather-aware truck routing. Enter an origin, a destination, a departure time an
 a load weight. Clearhaul compares three routes against the forecast for the hour
 the truck reaches each point, and recommends the safest one.
 
+**[Open the live app](https://demo.zubairhussain.xyz)**
+
 ![Planning a trip from Seattle to Boise, then playing the 48 hour forecast](docs/media/intro.gif)
 
 The loop runs at 1.5 times speed. [Full video](docs/media/intro.mp4) and
@@ -31,6 +33,7 @@ The loop runs at 1.5 times speed. [Full video](docs/media/intro.mp4) and
 - A recommendation with the rule that decided it
 - A map with all routes, checkpoints, arrival times and risk
 - A corridor heatmap with a 0 to 48 hour slider for risk, wind, rain and snow
+- A spoken guide with animated cards and arrows that show how everything works
 
 ## How it decides
 
@@ -89,13 +92,13 @@ Open http://localhost:5173. On macOS and Linux, use `.venv/bin/python` and
 
 ## Tests and coverage
 
-279 tests in 36 files. Both suites fail below 90% coverage, here and
+314 tests in 42 files. Both suites fail below 90% coverage, here and
 [in CI](https://github.com/Zubair-hussain/Clearhaul/actions/workflows/ci.yml). No test touches the network.
 
 | Suite | Tests | Statements | Branches | Settings |
 | --- | --- | --- | --- | --- |
 | Backend | 172 | 99.9% | 98.1% | [pyproject.toml](backend/pyproject.toml) |
-| Frontend | 107 | 99.7% | 93.3% | [vite.config.ts](frontend/vite.config.ts) |
+| Frontend | 142 | 99.7% | 94.5% | [vite.config.ts](frontend/vite.config.ts) |
 
 <details>
 <summary>Backend: every source file with its tests</summary>
@@ -125,22 +128,28 @@ Open http://localhost:5173. On macOS and Linux, use `.venv/bin/python` and
 | --- | --- | --- | --- | --- |
 | [tripMap.ts](frontend/src/lib/tripMap.ts) | [tripMap.test.ts](frontend/src/lib/tripMap.test.ts) | 16 | 100% | 94% |
 | [TripForm.tsx](frontend/src/components/TripForm.tsx) | [TripForm.test.tsx](frontend/src/components/TripForm.test.tsx) | 9 | 100% | 100% |
+| [TourArt.tsx](frontend/src/tour/TourArt.tsx) | [TourArt.test.tsx](frontend/src/tour/TourArt.test.tsx) | 9 | 100% | 100% |
 | [client.ts](frontend/src/api/client.ts) | [client.test.ts](frontend/src/api/client.test.ts) | 8 | 100% | 100% |
 | [useTripPlan.ts](frontend/src/hooks/useTripPlan.ts) | [useTripPlan.test.ts](frontend/src/hooks/useTripPlan.test.ts) | 8 | 100% | 92% |
 | [PlaceField.tsx](frontend/src/components/PlaceField.tsx) | [PlaceField.test.tsx](frontend/src/components/PlaceField.test.tsx) | 7 | 100% | 100% |
 | [format.ts](frontend/src/lib/format.ts) | [format.test.ts](frontend/src/lib/format.test.ts) | 7 | 100% | 78% |
 | [geometry.ts](frontend/src/lib/geometry.ts) | [geometry.test.ts](frontend/src/lib/geometry.test.ts) | 7 | 100% | 88% |
 | [heatRaster.ts](frontend/src/lib/heatRaster.ts) | [heatRaster.test.ts](frontend/src/lib/heatRaster.test.ts) | 7 | 99% | 75% |
+| [tourLayout.ts](frontend/src/lib/tourLayout.ts) | [tourLayout.test.ts](frontend/src/lib/tourLayout.test.ts) | 7 | 100% | 100% |
+| [Tour.tsx](frontend/src/tour/Tour.tsx) | [Tour.test.tsx](frontend/src/tour/Tour.test.tsx) | 7 | 100% | 100% |
 | [ForecastSlider.tsx](frontend/src/components/ForecastSlider.tsx) | [ForecastSlider.test.tsx](frontend/src/components/ForecastSlider.test.tsx) | 5 | 100% | 100% |
-| [Results.tsx](frontend/src/components/Results.tsx) | [Results.test.tsx](frontend/src/components/Results.test.tsx) | 4 | 100% | 100% |
+| [App.tsx](frontend/src/App.tsx) | [App.test.tsx](frontend/src/App.test.tsx) | 4 | 100% | 95% |
+| [useNarration.ts](frontend/src/hooks/useNarration.ts) | [useNarration.test.ts](frontend/src/hooks/useNarration.test.ts) | 4 | 96% | 88% |
 | [usePlaceSearch.ts](frontend/src/hooks/usePlaceSearch.ts) | [usePlaceSearch.test.ts](frontend/src/hooks/usePlaceSearch.test.ts) | 4 | 100% | 100% |
+| [useTourLayout.ts](frontend/src/hooks/useTourLayout.ts) | [useTourLayout.test.ts](frontend/src/hooks/useTourLayout.test.ts) | 4 | 100% | 100% |
+| [Results.tsx](frontend/src/components/Results.tsx) | [Results.test.tsx](frontend/src/components/Results.test.tsx) | 4 | 100% | 100% |
 | [risk.ts](frontend/src/lib/risk.ts) | [risk.test.ts](frontend/src/lib/risk.test.ts) | 4 | 100% | 100% |
-| [App.tsx](frontend/src/App.tsx) | [App.test.tsx](frontend/src/App.test.tsx) | 3 | 100% | 93% |
 | [ForecastBar.tsx](frontend/src/components/ForecastBar.tsx) | [ForecastBar.test.tsx](frontend/src/components/ForecastBar.test.tsx) | 3 | 100% | 100% |
 | [MapView.tsx](frontend/src/components/MapView.tsx) | [MapView.test.tsx](frontend/src/components/MapView.test.tsx) | 3 | 97% | 88% |
+| [steps.ts](frontend/src/tour/steps.ts) | [steps.test.ts](frontend/src/tour/steps.test.ts) | 3 | 100% | 100% |
+| [usePlayback.ts](frontend/src/hooks/usePlayback.ts) | [usePlayback.test.ts](frontend/src/hooks/usePlayback.test.ts) | 2 | 100% | 100% |
 | [Legend.tsx](frontend/src/components/Legend.tsx) | [Legend.test.tsx](frontend/src/components/Legend.test.tsx) | 2 | 100% | 100% |
 | [RouteCard.tsx](frontend/src/components/RouteCard.tsx) | [RouteCard.test.tsx](frontend/src/components/RouteCard.test.tsx) | 2 | 100% | 100% |
-| [usePlayback.ts](frontend/src/hooks/usePlayback.ts) | [usePlayback.test.ts](frontend/src/hooks/usePlayback.test.ts) | 2 | 100% | 100% |
 | [whenIdle.ts](frontend/src/lib/whenIdle.ts) | [whenIdle.test.ts](frontend/src/lib/whenIdle.test.ts) | 2 | 100% | 100% |
 | [CheckpointList.tsx](frontend/src/components/CheckpointList.tsx) | [CheckpointList.test.tsx](frontend/src/components/CheckpointList.test.tsx) | 1 | 100% | 100% |
 | [RiskStrip.tsx](frontend/src/components/RiskStrip.tsx) | [RiskStrip.test.tsx](frontend/src/components/RiskStrip.test.tsx) | 1 | 100% | 100% |
@@ -233,6 +242,7 @@ Clearhaul/
 │   ├── api.md                           API reference
 │   ├── architecture.md                  How the parts work together
 │   ├── deployment.md                    Hosting steps
+│   ├── guide.md                         How the guided tour works
 │   ├── risk-and-recommendation.md       Rules and ranking in detail
 │   └── testing.md                       Running the checks
 ├── frontend/
@@ -241,12 +251,23 @@ Clearhaul/
 │   │   ├── share.png                    Image for shared links
 │   │   └── site.webmanifest             Web app manifest
 │   ├── scripts/
+│   │   ├── record_voice.py              Records the guided tour
 │   │   └── site-audit.mjs               Lighthouse audit
 │   ├── src/
 │   │   ├── api/
 │   │   │   ├── client.test.ts           Tests for the API client
 │   │   │   ├── client.ts                API client
 │   │   │   └── types.ts                 API types
+│   │   ├── assets/
+│   │   │   └── tour/
+│   │   │       ├── checkpoints.mp3      Recording for the checkpoints card
+│   │   │       ├── done.mp3             Recording for the done card
+│   │   │       ├── forecast.mp3         Recording for the forecast card
+│   │   │       ├── interval.mp3         Recording for the interval card
+│   │   │       ├── map.mp3              Recording for the map card
+│   │   │       ├── routes.mp3           Recording for the routes card
+│   │   │       ├── trip.mp3             Recording for the trip card
+│   │   │       └── welcome.mp3          Recording for the welcome card
 │   │   ├── components/
 │   │   │   ├── CheckpointList.test.tsx  Tests for the checkpoint list
 │   │   │   ├── CheckpointList.tsx       Checkpoint list
@@ -271,10 +292,14 @@ Clearhaul/
 │   │   │   ├── TripForm.test.tsx        Tests for the trip form
 │   │   │   └── TripForm.tsx             Trip form
 │   │   ├── hooks/
+│   │   │   ├── useNarration.test.ts     Tests for the recordings
+│   │   │   ├── useNarration.ts          Playing the tour recordings
 │   │   │   ├── usePlaceSearch.test.ts   Tests for place suggestions
 │   │   │   ├── usePlaceSearch.ts        Place suggestions
 │   │   │   ├── usePlayback.test.ts      Tests for playback
 │   │   │   ├── usePlayback.ts           Forecast playback
+│   │   │   ├── useTourLayout.test.ts    Tests for following the target
+│   │   │   ├── useTourLayout.ts         Following what the tour points at
 │   │   │   ├── useTripPlan.test.ts      Tests for plan loading
 │   │   │   └── useTripPlan.ts           Loading the plan and heatmap
 │   │   ├── lib/
@@ -288,14 +313,25 @@ Clearhaul/
 │   │   │   ├── hourStore.ts             Slider position outside React
 │   │   │   ├── risk.test.ts             Tests for risk helpers
 │   │   │   ├── risk.ts                  Risk colors, labels and stretches
+│   │   │   ├── tourLayout.test.ts       Tests for tour placement
+│   │   │   ├── tourLayout.ts            Placing the tour card and arrow
 │   │   │   ├── tripMap.test.ts          Tests for the map
 │   │   │   ├── tripMap.ts               Everything drawn on the map
 │   │   │   ├── whenIdle.test.ts         Tests for idle waiting
 │   │   │   └── whenIdle.ts              Waiting for an idle browser
 │   │   ├── test/
+│   │   │   ├── fakeAudio.ts             Stand-in for the audio player
 │   │   │   ├── fakeMapLibre.ts          Stand-in for MapLibre
 │   │   │   ├── fixtures.ts              Test data
 │   │   │   └── setup.ts                 Test environment setup
+│   │   ├── tour/
+│   │   │   ├── Tour.test.tsx            Tests for the tour
+│   │   │   ├── Tour.tsx                 Guided tour
+│   │   │   ├── TourArt.test.tsx         Tests for the pictures
+│   │   │   ├── TourArt.tsx              Moving pictures on the cards
+│   │   │   ├── steps.json               Words and targets of the tour
+│   │   │   ├── steps.test.ts            Tests for the tour steps
+│   │   │   └── steps.ts                 Tour steps with their recordings
 │   │   ├── App.test.tsx                 Tests for the whole page
 │   │   ├── App.tsx                      Page layout and state
 │   │   ├── css.d.ts                     Types for custom CSS properties
@@ -320,7 +356,8 @@ Clearhaul/
 
 ## Deployment
 
-The backend runs on Render and the frontend on Vercel. The API is live at
+The app is live at [demo.zubairhussain.xyz](https://demo.zubairhussain.xyz). The
+frontend runs on Vercel and passes API requests to the backend on Render, at
 [clearhaul-25u0.onrender.com](https://clearhaul-25u0.onrender.com/api/health), and a
 [scheduled health check](.github/workflows/keep-awake.yml) keeps it awake.
 [Deployment](docs/deployment.md) has the steps.
@@ -339,5 +376,6 @@ The backend runs on Render and the frontend on Vercel. The API is live at
 - [Architecture](docs/architecture.md)
 - [Risk and recommendation](docs/risk-and-recommendation.md)
 - [API reference](docs/api.md)
+- [Guided tour](docs/guide.md)
 - [Testing](docs/testing.md)
 - [Deployment](docs/deployment.md)
