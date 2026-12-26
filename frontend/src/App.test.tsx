@@ -39,7 +39,7 @@ it("plans a trip and keeps the map and the list in step", async () => {
   await planSample();
   expect(await screen.findByRole("heading", { name: "Take route A" })).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: /Mile 50/ }));
-  expect(screen.getByTestId("map")).toHaveTextContent("A 50");
+  expect(await screen.findByTestId("map")).toHaveTextContent("A 50");
   await userEvent.click(screen.getByRole("button", { name: "Pick C on map" }));
   expect(screen.getByRole("heading", { name: "Checkpoints on route C" })).toBeInTheDocument();
   expect(screen.getByRole("region", { name: "Weather forecast" })).toBeInTheDocument();
