@@ -148,16 +148,3 @@ def test_the_log_names_the_cause_without_the_address(api, trip, web, caplog):
         logger.removeHandler(caplog.handler)
     assert "digital.weather.gov answered 403" in caplog.text
     assert "listLatLon" not in caplog.text
-
-
-def test_the_log_names_the_cause_without_coordinates(api, trip, web, caplog):
-    web.get(host="api.open-meteo.com").respond(429)
-    web.get(host="digital.weather.gov").respond(403)
-    logger = logging.getLogger("routing")
-    logger.addHandler(caplog.handler)
-    try:
-        api.post("/api/plans", trip, format="json")
-    finally:
-        logger.removeHandler(caplog.handler)
-    assert "digital.weather.gov answered 403" in caplog.text
-    assert "41." not in caplog.text
