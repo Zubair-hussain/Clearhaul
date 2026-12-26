@@ -1,69 +1,33 @@
-"""Hourly forecasts from Open-Meteo, batched, shared between nearby points and cached."""
+"""Hourly forecasts from Open-Meteo, batched, shared between nearby points and cached.
+
+The US National Weather Service answers when Open-Meteo does not.
+"""
 
 from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 import httpx
 from django.conf import settings
 from django.core.cache import cache
 
-from . import http
+from . import http, national_weather
 from .errors import WeatherError, WeatherLimitError
+from .forecast import Forecast
 from .geo import Point
-from .risk import Conditions
 
-HOUR = 3600
 BATCH_SIZE = 100
 CACHE_SECONDS = 30 * 60
+# How long to leave the main provider alone after it reports its limit.
+PAUSE_SECONDS = 5 * 60
+PAUSE_KEY = "weather:paused"
+BUSY = "The forecast service is busy. Wait a minute and try again."
 HOURLY_FIELDS = ("wind_speed_10m", "wind_gusts_10m", "rain", "showers", "snowfall")
 
 # Checkpoints closer together than this share one forecast. The size grows on very
 # long trips so a single plan cannot use up the provider's per-minute allowance.
 CELL_SIZES_DEGREES = (0.05, 0.1, 0.2, 0.3)
 MAX_CELLS = 350
-
-
-@dataclass(frozen=True)
-class Forecast:
-    """Hourly values for one place, starting at a whole hour (unix seconds)."""
-
-    start: int
-    wind: tuple[float | None, ...]
-    gust: tuple[float | None, ...]
-    rain: tuple[float | None, ...]
-    snow: tuple[float | None, ...]
-
-    def at(self, moment: datetime) -> Conditions | None:
-        """Conditions at a moment, or None where the forecast has a gap.
-
-        Wind is an instantaneous reading, so it is interpolated between hours.
-        Rain and snow are totals for the hour ending at their timestamp, so a
-        truck passing at 14:20 gets the value stamped 15:00.
-        """
-        position = (moment.timestamp() - self.start) / HOUR
-        hour = int(position // 1)
-        if hour < 0 or hour + 1 >= len(self.wind):
-            return None
-        share = position - hour
-        values = (
-            self.wind[hour],
-            self.wind[hour + 1],
-            self.gust[hour],
-            self.gust[hour + 1],
-            self.rain[hour + 1],
-            self.snow[hour + 1],
-        )
-        if any(value is None for value in values):
-            return None
-        wind, next_wind, gust, next_gust, rain, snow = values
-        return Conditions(
-            wind_mph=round(wind + (next_wind - wind) * share, 1),
-            gust_mph=round(gust + (next_gust - gust) * share, 1),
-            rain_in_per_hour=rain,
-            snow_in_per_hour=snow,
-        )
 
 
 def _snap(point: Point, size: float) -> Point:
@@ -110,7 +74,7 @@ def _fetch_batch(cells: Sequence[Point], start: datetime, end: datetime) -> list
     try:
         response = http.client.get(f"{settings.OPEN_METEO_URL}/v1/forecast", params=params)
         if response.status_code == 429:
-            raise WeatherLimitError("The forecast service is busy. Wait a minute and try again.")
+            raise WeatherLimitError(BUSY)
         response.raise_for_status()
         body = response.json()
         locations = body if isinstance(body, list) else [body]
@@ -120,6 +84,25 @@ def _fetch_batch(cells: Sequence[Point], start: datetime, end: datetime) -> list
     if len(forecasts) != len(cells):
         raise WeatherError("The forecast service returned an incomplete answer. Try again shortly.")
     return forecasts
+
+
+def _fetch_all(
+    batches: Sequence[Sequence[Point]], start: datetime, end: datetime
+) -> list[list[Forecast]]:
+    """Ask the main provider, then the backup. A request is answered by one of them alone."""
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        problem: WeatherError = WeatherLimitError(BUSY)
+        if not cache.get(PAUSE_KEY):
+            try:
+                return list(pool.map(lambda batch: _fetch_batch(batch, start, end), batches))
+            except WeatherError as error:
+                problem = error
+                if isinstance(error, WeatherLimitError):
+                    cache.set(PAUSE_KEY, True, PAUSE_SECONDS)
+        try:
+            return list(pool.map(lambda batch: national_weather.fetch(batch, start, end), batches))
+        except WeatherError as error:
+            raise problem from error
 
 
 def load_forecasts(
@@ -145,8 +128,7 @@ def load_forecasts(
     missing = [cell for cell in cells if cell not in found]
     batches = [missing[i : i + BATCH_SIZE] for i in range(0, len(missing), BATCH_SIZE)]
     if batches:
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            results = list(pool.map(lambda batch: _fetch_batch(batch, first, last), batches))
+        results = _fetch_all(batches, first, last)
         fresh = {
             cell: forecast
             for batch, forecasts in zip(batches, results)
