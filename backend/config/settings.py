@@ -23,6 +23,8 @@ if not SECRET_KEY:
     SECRET_KEY = "local-development-only"
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# Render sets this to the deployed commit.
+VERSION = os.environ.get("RENDER_GIT_COMMIT", "local")[:7]
 RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 if RENDER_HOST:
     ALLOWED_HOSTS.append(RENDER_HOST)
