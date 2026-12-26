@@ -76,6 +76,11 @@ def test_line_segments_follow_the_checkpoints(plan):
     )
 
 
+def test_a_notice_names_the_backup_forecast(plan):
+    result = plan(lambda point: replace(forecast(), source="national-weather-service"))
+    assert "National Weather" in " ".join(result["notices"])
+
+
 def test_notices_explain_the_fallback_and_missing_routes(plan):
     result = plan(lambda point: forecast(), routes=[DIRECT], engine="osrm")
     assert len(result["notices"]) == 2
