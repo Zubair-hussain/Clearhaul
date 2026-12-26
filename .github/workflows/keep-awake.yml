@@ -1,0 +1,25 @@
+name: Keep API awake
+
+# Render's free plan sleeps after 15 minutes without a request. GitHub can start
+# scheduled runs late, so this asks more often than strictly needed.
+on:
+  schedule:
+    - cron: "3-58/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-awake
+
+jobs:
+  health:
+    name: Health check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the API for its status
+        run: >
+          curl --fail --silent --show-error
+          --max-time 90 --retry 2 --retry-delay 10 --retry-all-errors
+          https://clearhaul-25u0.onrender.com/api/health
