@@ -11,7 +11,7 @@ Deploy the backend first, because the frontend needs its address. The live site 
 3. Leave `CORS_ALLOWED_ORIGINS` and `OPEN_METEO_API_KEY` empty.
    `DJANGO_SECRET_KEY` is generated.
 4. When the deploy finishes, open `https://<your-service>.onrender.com/api/health`.
-   It should show `{"status":"ok"}`.
+   It should show `"status":"ok"` and the commit that is running.
 
 ## 2. Frontend on Vercel
 
