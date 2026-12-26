@@ -1,9 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { ApiError, requestHeatmap, requestPlan } from "./api/client";
 import type { Checkpoint } from "./api/types";
+import { FakeAudio } from "./test/fakeAudio";
 import { heatmap, plan } from "./test/fixtures";
 
 vi.mock("./api/client", async (original) => ({
@@ -29,6 +30,10 @@ vi.mock("./components/MapView", () => ({
 beforeEach(() => {
   vi.mocked(requestPlan).mockResolvedValue(plan);
   vi.mocked(requestHeatmap).mockResolvedValue(heatmap);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 const planSample = () =>
@@ -57,4 +62,21 @@ it("shows a readable error", async () => {
   render(<App />);
   await planSample();
   expect(await screen.findByRole("alert")).toHaveTextContent("No truck route connects");
+});
+
+it("opens the guide with an example trip and returns to the page", async () => {
+  FakeAudio.install();
+  render(<App />);
+  const guide = screen.getByRole("button", { name: "Guide" });
+  await userEvent.click(guide);
+  expect(screen.getByRole("dialog", { name: "Welcome to Clearhaul" })).toBeInTheDocument();
+  expect(await screen.findByText("Take route A")).toBeInTheDocument();
+  expect(screen.getByRole("combobox", { name: "To", hidden: true })).toHaveValue("Spokane, Washington");
+  await userEvent.click(screen.getByRole("button", { name: "Close guide" }));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(guide).toHaveFocus();
+
+  vi.mocked(requestPlan).mockClear();
+  await userEvent.click(guide);
+  expect(requestPlan).not.toHaveBeenCalled();
 });
