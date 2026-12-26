@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 
+from django.conf import settings
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -18,8 +19,8 @@ class HealthView(APIView):
     """Liveness check for the host."""
 
     def get(self, _request: Request) -> Response:
-        """Report that the process is up."""
-        return Response({"status": "ok"})
+        """Report that the process is up, and which commit it runs."""
+        return Response({"status": "ok", "version": settings.VERSION})
 
 
 class PlacesView(APIView):
