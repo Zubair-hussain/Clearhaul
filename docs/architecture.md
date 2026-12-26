@@ -7,7 +7,7 @@ sequenceDiagram
     participant Browser
     participant API as Django API
     participant Routes as Valhalla or OSRM
-    participant Weather as Open-Meteo
+    participant Weather as Open-Meteo or NWS
     Browser->>API: POST /api/plans
     API->>Routes: Best route and alternates
     API->>Routes: Detours, if fewer than three
@@ -40,6 +40,8 @@ for the larger download.
    stretch, not an average speed.
 5. **Weather.** `weather.py` loads all checkpoints of all routes together. Nearby
    points share a forecast, and results are cached for 30 minutes.
+   If Open-Meteo fails or reports its limit, `national_weather.py` asks the US
+   National Weather Service.
 6. **Risk and ranking.** See [Risk and recommendation](risk-and-recommendation.md).
 7. **Heatmap.** `heatmap.py` builds the finest grid around the routes that needs at
    most 180 forecasts, and returns every hour at once.
@@ -63,7 +65,8 @@ On a laptop with Intel HD Graphics 630, dragging measured 16.7 ms per frame
 | Valhalla refuses or is down | OSRM routes, with a notice about truck limits |
 | No road between the places | A message, and the form stays filled in |
 | Forecast has a gap | An error. Missing data is never treated as Low risk |
-| Forecast limit reached | A request to wait a minute |
+| Open-Meteo is down or at its limit | A National Weather Service forecast, with a notice |
+| Both forecast services fail | A request to try again shortly |
 | Heatmap fails | Routes stay, with a button to reload the forecast |
 | Map tiles fail | Routes and heatmap on a plain background |
 
