@@ -169,6 +169,7 @@ Clearhaul/
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml                       Lint, tests and build on GitHub
+│       ├── keep-awake.yml               Scheduled health check of the live API
 │       └── site-audit.yml               Lighthouse audit on GitHub
 ├── backend/
 │   ├── config/
@@ -319,7 +320,9 @@ Clearhaul/
 
 ## Deployment
 
-The backend runs on Render and the frontend on Vercel.
+The backend runs on Render and the frontend on Vercel. The API is live at
+[clearhaul-25u0.onrender.com](https://clearhaul-25u0.onrender.com/api/health), and a
+[scheduled health check](.github/workflows/keep-awake.yml) keeps it awake.
 [Deployment](docs/deployment.md) has the steps.
 
 ## Known limits
