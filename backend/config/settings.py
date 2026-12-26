@@ -76,6 +76,10 @@ TIME_ZONE = "UTC"
 VALHALLA_URL = os.environ.get("VALHALLA_URL", "https://valhalla1.openstreetmap.de")
 OSRM_URL = os.environ.get("OSRM_URL", "https://router.project-osrm.org")
 PHOTON_URL = os.environ.get("PHOTON_URL", "https://photon.komoot.io")
+NATIONAL_WEATHER_URL = os.environ.get(
+    "NATIONAL_WEATHER_URL",
+    "https://digital.weather.gov/xml/sample_products/browser_interface/ndfdXMLclient.php",
+)
 OPEN_METEO_API_KEY = os.environ.get("OPEN_METEO_API_KEY", "")
 OPEN_METEO_URL = os.environ.get(
     "OPEN_METEO_URL",
