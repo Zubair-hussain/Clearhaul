@@ -2,6 +2,7 @@
 
 import logging
 
+import httpx
 from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
@@ -20,10 +21,22 @@ def _flatten(detail) -> str:
     return str(detail)
 
 
+def _causes(error: BaseException) -> str:
+    """Why it happened, without request addresses, which would reveal trip coordinates."""
+    causes = []
+    while error.__cause__:
+        error = error.__cause__
+        if isinstance(error, httpx.HTTPStatusError):
+            causes.append(f"{error.request.url.host} answered {error.response.status_code}")
+        elif not isinstance(error, ServiceError):
+            causes.append(type(error).__name__)
+    return ", ".join(causes) or "no further cause"
+
+
 def handle_exception(error: Exception, context: dict) -> Response | None:
     """Translate service and framework errors. Anything else stays a real 500."""
     if isinstance(error, ServiceError):
-        logger.warning("%s: %s", type(error).__name__, error, exc_info=error.__cause__)
+        logger.warning("%s: %s (%s)", type(error).__name__, error, _causes(error))
         return Response({"message": str(error), "fields": {}}, status=error.status_code)
     response = exception_handler(error, context)
     if response is None:
