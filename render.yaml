@@ -13,7 +13,7 @@ services:
         value: 3.12.8
       - key: DJANGO_SECRET_KEY
         generateValue: true
-      # The address of the Vercel site, for example https://clearhaul.vercel.app
+      # Only needed when a site calls the API directly instead of through the Vercel rewrite.
       - key: CORS_ALLOWED_ORIGINS
         sync: false
       - key: OPEN_METEO_API_KEY
