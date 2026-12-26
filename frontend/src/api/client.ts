@@ -1,7 +1,5 @@
 import type { Heatmap, Place, Plan, Trip } from "./types";
 
-const BASE_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
-
 export class ApiError extends Error {
   readonly fields: Record<string, string>;
 
@@ -15,7 +13,7 @@ export class ApiError extends Error {
 async function request<T>(path: string, init: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${BASE_URL}/api/${path}`, init);
+    response = await fetch(`/api/${path}`, init);
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new ApiError("Could not reach the server. Check your connection and try again.");
@@ -68,5 +66,5 @@ export function requestHeatmap(
 
 /** The free host sleeps when idle. An early request lets it start while the form is filled in. */
 export function wakeServer(): void {
-  fetch(`${BASE_URL}/api/health`).catch(() => undefined);
+  fetch("/api/health").catch(() => undefined);
 }
