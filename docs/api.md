@@ -5,7 +5,8 @@ IANA time zone name beside them where local time matters.
 
 ## GET /api/health
 
-Returns `{"status": "ok"}`. Render uses it as the health check.
+Returns `{"status": "ok", "version": "72f5268"}`. Render uses it as the health check.
+The version is the deployed commit, or `local` on your own computer.
 
 ## GET /api/places?q=text
 
