@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 from .checkpoints import Checkpoint, place_stops, score_stops
 from .engines import RoadRoute
 from .geo import interpolate, point_at_mile, simplify_indices
+from .national_weather import SOURCE as BACKUP_WEATHER
 from .places import timezone_at
 from .recommendation import RouteScore, explain, rank_routes, score_route
 from .risk import RiskLevel
@@ -122,12 +123,17 @@ def _route_payload(
     }
 
 
-def _notices(engine: str, route_count: int) -> list[str]:
+def _notices(engine: str, route_count: int, backup_weather: bool) -> list[str]:
     notices = []
     if engine != "valhalla":
         notices.append(
             "The truck routing service could not take this trip, so these routes use general "
             "road data. Check bridge heights and weight limits before driving."
+        )
+    if backup_weather:
+        notices.append(
+            "The main forecast service is unavailable, so this plan uses the US National Weather "
+            "Service. Its rain and snow are six-hour averages, which can hide short bursts."
         )
     if route_count < ROUTE_COUNT:
         notices.append(f"Only {route_count} sensible route(s) exist between these places.")
@@ -157,7 +163,11 @@ def plan_trip(trip: TripRequest) -> dict:
         "load_lb": trip.load_lb,
         "interval_miles": trip.interval_miles,
         "engine": options.engine,
-        "notices": _notices(options.engine, len(options.routes)),
+        "notices": _notices(
+            options.engine,
+            len(options.routes),
+            any(item.source == BACKUP_WEATHER for item in forecasts.values()),
+        ),
         "recommendation": {
             "route_id": "A",
             "can_travel": ranked[0].worst_level != RiskLevel.NO_TRAVEL,
