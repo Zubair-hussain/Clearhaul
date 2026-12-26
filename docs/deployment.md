@@ -44,8 +44,12 @@ Plan a trip on the hosted site to confirm that everything works.
 ## Good to know
 
 - Render's free plan sleeps when idle, and the first request can then take about a
-  minute. The site wakes the API as soon as it opens. Open it a few minutes before
-  a demo.
+  minute. `.github/workflows/keep-awake.yml` calls `/api/health` every five minutes
+  to prevent this. Change the address there if the service moves.
+- GitHub can delay scheduled runs, so still open the site a few minutes before a demo.
+- A workspace gets 750 free hours a month, shared by all its free services. Staying
+  awake uses up to 744. If the hours run out, Render suspends every free service
+  until the next month. To stop the checks, disable the workflow on GitHub.
 - Free Open-Meteo limits apply per address, and Render's free services share
   addresses. If the forecast is often busy, add a key.
 - The API runs as one process because its cache is in memory. To scale out, move
