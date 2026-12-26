@@ -6,9 +6,9 @@ import httpx
 
 from routing.services.checkpoints import Checkpoint, Stop
 from routing.services.engines import METERS_PER_MILE, RoadRoute
+from routing.services.forecast import Forecast
 from routing.services.geo import cumulative_miles
 from routing.services.risk import Conditions, RiskAssessment, RiskLevel
-from routing.services.weather import Forecast
 
 START = datetime(2030, 1, 10, 12, tzinfo=timezone.utc)
 
@@ -114,3 +114,45 @@ def forecast_body(request: httpx.Request, **overrides):
     hourly["time"] = [int(first.timestamp()) + hour * 3600 for hour in range(count)]
     locations = [{"hourly": hourly} for _ in params["latitude"].split(",")]
     return locations if len(locations) > 1 else locations[0]
+
+
+def _layout(key, starts, ends=()):
+    tags = [f"<start-valid-time>{moment.isoformat()}</start-valid-time>" for moment in starts]
+    tags += [f"<end-valid-time>{moment.isoformat()}</end-valid-time>" for moment in ends]
+    return f"<time-layout><layout-key>{key}</layout-key>{''.join(tags)}</time-layout>"
+
+
+def _element(tag, kind, layout, values):
+    tags = ["<value/>" if value is None else f"<value>{value}</value>" for value in values]
+    return f'<{tag} type="{kind}" time-layout="{layout}">{"".join(tags)}</{tag}>'
+
+
+def national_body(request: httpx.Request, wind=(10, 10), gust=(20, 20), rain=(0.0,), snow=(0.0,)):
+    """A National Weather Service answer. Wind is every three hours, rain and snow every six.
+
+    The last value repeats until the end of the window that was asked for.
+    """
+    params = request.url.params
+    first = datetime.fromisoformat(params["begin"]).replace(tzinfo=timezone.utc)
+    last = datetime.fromisoformat(params["end"]).replace(tzinfo=timezone.utc)
+    hours = int((last - first).total_seconds() // 3600)
+
+    def moments(step, offset=0):
+        return [first + timedelta(hours=h + offset) for h in range(0, hours + 1, step)]
+
+    def fill(values, step):
+        count = len(moments(step))
+        return [*values, *[values[-1]] * count][:count]
+
+    readings = (
+        _element("wind-speed", "sustained", "wind", fill(wind, 3))
+        + _element("wind-speed", "gust", "wind", fill(gust, 3))
+        + _element("precipitation", "liquid", "total", fill(rain, 6))
+        + _element("precipitation", "snow", "total", fill(snow, 6))
+    )
+    places = "".join(
+        f'<parameters applicable-location="point{number}">{readings}</parameters>'
+        for number, _ in enumerate(params["listLatLon"].split(" "), start=1)
+    )
+    layouts = _layout("wind", moments(3)) + _layout("total", moments(6), moments(6, 6))
+    return f"<dwml><data>{layouts}{places}</data></dwml>"
