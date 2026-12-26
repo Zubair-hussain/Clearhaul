@@ -31,6 +31,11 @@ The checkpoint's level is the worst of wind, rain and snow after these rules.
   separately. Using only one would miss thunderstorms.
 - **Rain and snow** are totals for the hour ending at their timestamp. A truck
   passing at 14:20 gets the value stamped 15:00.
+- **Backup forecast.** The US National Weather Service reports rain and snow as
+  six-hour totals, which are spread evenly over the hours. This can hide a short
+  burst, so the plan says when the backup was used. Water held in snow is not
+  counted as rain. Rain and snow reach about three days ahead. Later trips, and
+  places outside the United States, get an error instead of a guess.
 
 ## Miles at each level
 
