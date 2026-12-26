@@ -1,42 +1,44 @@
 # Deployment
 
-Deploy the backend first, because the frontend needs its address.
+Deploy the backend first, because the frontend needs its address. The live site is
+[demo.zubairhussain.xyz](https://demo.zubairhussain.xyz).
 
 ## 1. Backend on Render
 
 1. Push the repository to GitHub.
 2. In Render, choose **New**, then **Blueprint**, and select the repository.
    Render reads `render.yaml`.
-3. Leave `CORS_ALLOWED_ORIGINS` and `OPEN_METEO_API_KEY` empty for now.
+3. Leave `CORS_ALLOWED_ORIGINS` and `OPEN_METEO_API_KEY` empty.
    `DJANGO_SECRET_KEY` is generated.
 4. When the deploy finishes, open `https://<your-service>.onrender.com/api/health`.
    It should show `{"status":"ok"}`.
 
 ## 2. Frontend on Vercel
 
-1. Choose **Add New**, then **Project**, and import the repository.
-2. Set **Root Directory** to `frontend`. The rest comes from `vercel.json`.
-3. Add the environment variable `VITE_API_URL` with the Render address, without a
-   slash at the end.
-4. Deploy, and note the address Vercel gives you.
+1. In `frontend/vercel.json`, set the `/api` rewrite to your Render address.
+2. In Vercel, choose **Add New**, then **Project**, and import the repository.
+3. Set **Root Directory** to `frontend`. The rest comes from `vercel.json`.
+4. Deploy, then plan a trip on the site to confirm that everything works.
 
-## 3. Connect them
+The browser only talks to the Vercel site, which passes `/api` requests on to
+Render. Any domain you add to the Vercel project therefore works straight away,
+with no settings to change in Render.
 
-In Render, set `CORS_ALLOWED_ORIGINS` to the Vercel address, for example
-`https://clearhaul.vercel.app`, and save. Render restarts the service.
+## 3. Your own domain
 
-Plan a trip on the hosted site to confirm that everything works.
+Add the domain in the Vercel project under **Settings**, then **Domains**, and
+create the DNS record it shows. Redeploy once, so the SEO tags and the sitemap use
+the new address.
 
 ## Settings
 
 | Variable | Where | Purpose |
 | --- | --- | --- |
 | `DJANGO_SECRET_KEY` | Render | Required in production |
-| `CORS_ALLOWED_ORIGINS` | Render | Sites allowed to call the API, separated by commas |
+| `CORS_ALLOWED_ORIGINS` | Render | Only for sites that call the API directly, separated by commas |
 | `CORS_ALLOWED_ORIGIN_REGEXES` | Render | Optional pattern for Vercel previews |
 | `OPEN_METEO_API_KEY` | Render | Optional, raises the forecast limit |
 | `LOG_LEVEL`, `LOG_DIR` | Render | Optional logging settings |
-| `VITE_API_URL` | Vercel | Address of the API |
 | `VITE_SITE_URL` | Vercel | Only for a custom domain. Used in SEO tags and the sitemap |
 
 `VITE_` variables are read at build time, so redeploy after changing them.
@@ -59,6 +61,5 @@ Plan a trip on the hosted site to confirm that everything works.
 
 | Problem | Cause |
 | --- | --- |
-| "Could not reach the server" on the hosted site | `CORS_ALLOWED_ORIGINS` does not match the site address exactly, or the API is still waking |
-| Requests go to the Vercel address and fail | `VITE_API_URL` was missing when the site was built |
+| "Could not reach the server" or a server error on the hosted site | The API is still waking, or the rewrite in `vercel.json` has the wrong address |
 | The API does not start | `DJANGO_SECRET_KEY` is not set |
