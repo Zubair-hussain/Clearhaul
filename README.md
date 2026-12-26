@@ -59,7 +59,7 @@ edges and other choices.
 | Frontend | React 19, TypeScript, Vite, MapLibre GL |
 | Backend | Django 5.2, Django REST Framework |
 | Routing | Valhalla truck profile, with OSRM for trips beyond its distance limit |
-| Weather | Open-Meteo |
+| Weather | Open-Meteo, with the US National Weather Service as backup |
 | Place search | Photon |
 | Map tiles | OpenFreeMap |
 
@@ -92,12 +92,12 @@ Open http://localhost:5173. On macOS and Linux, use `.venv/bin/python` and
 
 ## Tests and coverage
 
-314 tests in 42 files. Both suites fail below 90% coverage, here and
+331 tests in 44 files. Both suites fail below 90% coverage, here and
 [in CI](https://github.com/Zubair-hussain/Clearhaul/actions/workflows/ci.yml). No test touches the network.
 
 | Suite | Tests | Statements | Branches | Settings |
 | --- | --- | --- | --- | --- |
-| Backend | 172 | 99.9% | 98.1% | [pyproject.toml](backend/pyproject.toml) |
+| Backend | 189 | 99.9% | 98.3% | [pyproject.toml](backend/pyproject.toml) |
 | Frontend | 142 | 99.7% | 94.5% | [vite.config.ts](frontend/vite.config.ts) |
 
 <details>
@@ -107,14 +107,16 @@ Open http://localhost:5173. On macOS and Linux, use `.venv/bin/python` and
 | --- | --- | --- | --- |
 | [risk.py](backend/routing/services/risk.py) | [test_risk.py](backend/tests/test_risk.py) | 41 | 100% |
 | [views.py](backend/routing/views.py), [serializers.py](backend/routing/serializers.py), [exception_handler.py](backend/routing/exception_handler.py) | [test_api.py](backend/tests/test_api.py) | 22 | 100%, 100%, 97% |
-| [weather.py](backend/routing/services/weather.py) | [test_weather.py](backend/tests/test_weather.py) | 19 | 100% |
 | [geo.py](backend/routing/services/geo.py) | [test_geo.py](backend/tests/test_geo.py) | 16 | 100% |
+| [weather.py](backend/routing/services/weather.py) | [test_weather.py](backend/tests/test_weather.py) | 15 | 100% |
+| [national_weather.py](backend/routing/services/national_weather.py) | [test_national_weather.py](backend/tests/test_national_weather.py) | 14 | 100% |
 | [recommendation.py](backend/routing/services/recommendation.py) | [test_recommendation.py](backend/tests/test_recommendation.py) | 14 | 100% |
 | [engines.py](backend/routing/services/engines.py) | [test_engines.py](backend/tests/test_engines.py) | 12 | 100% |
 | [route_options.py](backend/routing/services/route_options.py) | [test_route_options.py](backend/tests/test_route_options.py) | 12 | 100% |
 | [checkpoints.py](backend/routing/services/checkpoints.py) | [test_checkpoints.py](backend/tests/test_checkpoints.py) | 11 | 100% |
+| [planner.py](backend/routing/services/planner.py) | [test_planner.py](backend/tests/test_planner.py) | 8 | 100% |
 | [places.py](backend/routing/services/places.py) | [test_places.py](backend/tests/test_places.py) | 7 | 100% |
-| [planner.py](backend/routing/services/planner.py) | [test_planner.py](backend/tests/test_planner.py) | 7 | 100% |
+| [forecast.py](backend/routing/services/forecast.py) | [test_forecast.py](backend/tests/test_forecast.py) | 6 | 100% |
 | [heatmap.py](backend/routing/services/heatmap.py) | [test_heatmap.py](backend/tests/test_heatmap.py) | 6 | 98% |
 | [settings.py](backend/config/settings.py) | [test_config.py](backend/tests/test_config.py) | 3 | 95% |
 | [logging.py](backend/config/logging.py), [middleware.py](backend/routing/middleware.py) | [test_logging.py](backend/tests/test_logging.py) | 2 | 100%, 100% |
@@ -196,9 +198,11 @@ Clearhaul/
 │   │   │   ├── checkpoints.py           Checkpoints with arrival times
 │   │   │   ├── engines.py               Valhalla and OSRM clients
 │   │   │   ├── errors.py                Errors shown to users
+│   │   │   ├── forecast.py              The hourly forecast for one place
 │   │   │   ├── geo.py                   Distances, polylines and simplification
 │   │   │   ├── heatmap.py               Corridor grid for 48 hours
 │   │   │   ├── http.py                  Shared HTTP client
+│   │   │   ├── national_weather.py      Backup forecasts from the US National Weather Service
 │   │   │   ├── places.py                Place search and time zones
 │   │   │   ├── planner.py               Assembling a complete plan
 │   │   │   ├── recommendation.py        Ranking and its explanation
@@ -220,15 +224,17 @@ Clearhaul/
 │   │   ├── test_checkpoints.py          Tests for checkpoints
 │   │   ├── test_config.py               Tests for settings
 │   │   ├── test_engines.py              Tests for routing clients
+│   │   ├── test_forecast.py             Tests for reading a forecast
 │   │   ├── test_geo.py                  Tests for geometry
 │   │   ├── test_heatmap.py              Tests for the corridor grid
 │   │   ├── test_logging.py              Tests for logging
+│   │   ├── test_national_weather.py     Tests for the backup forecasts
 │   │   ├── test_places.py               Tests for place search
 │   │   ├── test_planner.py              Tests for the assembled plan
 │   │   ├── test_recommendation.py       Tests for ranking
 │   │   ├── test_risk.py                 Tests for bands and load rules
 │   │   ├── test_route_options.py        Tests for route selection
-│   │   └── test_weather.py              Tests for forecasts
+│   │   └── test_weather.py              Tests for forecast loading
 │   ├── .env.example                     Environment variables the API reads
 │   ├── manage.py                        Django command line
 │   ├── pyproject.toml                   Settings for pytest, coverage and Pylint
