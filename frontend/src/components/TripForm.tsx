@@ -1,4 +1,4 @@
-import { useId, useState, type SubmitEvent } from "react";
+import { useId, useImperativeHandle, useState, type Ref, type SubmitEvent } from "react";
 import type { Interval, Place, Trip } from "../api/types";
 import { formatZone, nextHour } from "../lib/format";
 import { PlaceField } from "./PlaceField";
@@ -29,7 +29,12 @@ const SAMPLE = {
   },
 };
 
+export interface TripFormHandle {
+  planSample: () => void;
+}
+
 interface Props {
+  ref?: Ref<TripFormHandle>;
   busy: boolean;
   serverErrors: Record<string, string>;
   showSample: boolean;
@@ -38,7 +43,7 @@ interface Props {
 
 type Errors = Partial<Record<"origin" | "destination" | "departure" | "load_lb", string>>;
 
-export function TripForm({ busy, serverErrors, showSample, onSubmit }: Props) {
+export function TripForm({ ref, busy, serverErrors, showSample, onSubmit }: Props) {
   const id = useId();
   const [origin, setOrigin] = useState<Place | null>(null);
   const [destination, setDestination] = useState<Place | null>(null);
@@ -75,11 +80,13 @@ export function TripForm({ busy, serverErrors, showSample, onSubmit }: Props) {
     submit(origin, destination);
   };
 
-  const useSample = () => {
+  const planSample = () => {
     setOrigin(SAMPLE.origin);
     setDestination(SAMPLE.destination);
     submit(SAMPLE.origin, SAMPLE.destination);
   };
+
+  useImperativeHandle(ref, () => ({ planSample }));
 
   return (
     <form className="trip-form" onSubmit={onFormSubmit} noValidate aria-label="Trip details">
@@ -153,7 +160,7 @@ export function TripForm({ busy, serverErrors, showSample, onSubmit }: Props) {
         {busy ? "Finding routes" : "Find routes"}
       </button>
       {showSample && (
-        <button className="link" type="button" onClick={useSample}>
+        <button className="link" type="button" onClick={planSample}>
           Try Seattle to Spokane
         </button>
       )}
