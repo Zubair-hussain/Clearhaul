@@ -1,0 +1,58 @@
+[
+  {
+    "id": "welcome",
+    "target": null,
+    "title": "Welcome to Clearhaul",
+    "text": "Clearhaul finds the safest truck route by checking the weather at the hour you reach each part of the road. Let me show you around. It takes about a minute.",
+    "details": ["Compares three truck routes", "Reads the forecast hour by hour", "Explains every recommendation"]
+  },
+  {
+    "id": "trip",
+    "target": ".trip-form .group",
+    "title": "Describe your trip",
+    "text": "Start here. Enter where you leave from, where you are going, when you depart, and how heavy your load is. The load matters, because the wind rules are stricter for heavy trucks.",
+    "details": ["Pick each place from the list", "The time is local to your starting point", "Loads can be up to 80,000 lb"]
+  },
+  {
+    "id": "interval",
+    "target": ".interval",
+    "title": "Choose the detail",
+    "text": "Next, choose how often to check the weather along the road. Every ten miles gives the most detail. Every fifty miles gives a quick overview.",
+    "details": ["Shorter gaps catch small storms", "25 miles suits most trips"]
+  },
+  {
+    "id": "routes",
+    "target": ".route-card[data-selected=\"true\"]",
+    "title": "Compare three routes",
+    "text": "You get three routes, with the safest one first. The colored bar shows the risk along the way, and the note below it tells you why that route was chosen.",
+    "details": ["Fewest dangerous miles wins", "Then lowest average risk", "Then shortest drive"]
+  },
+  {
+    "id": "checkpoints",
+    "target": ".checkpoints li:nth-child(2)",
+    "title": "Follow every checkpoint",
+    "text": "Here is every checkpoint on the way. Each one shows when you will arrive, the weather at that hour, and how risky it is. Select one to find it on the map.",
+    "details": ["Times use the local time zone", "The weather is for your arrival, not for now"]
+  },
+  {
+    "id": "map",
+    "target": ".route-label[data-selected=\"true\"]",
+    "title": "Read the map",
+    "text": "The map shows all three routes. Green is low risk, yellow is moderate, orange is high, and red is severe. Purple means do not travel.",
+    "details": ["Select a label to switch routes", "Soft colors show the weather around the road"]
+  },
+  {
+    "id": "forecast",
+    "target": ".forecast",
+    "title": "Play the next 48 hours",
+    "text": "Press play, or drag the slider, to watch the weather change over the next forty-eight hours. The blue dot is your truck. You can also look at wind, rain or snow alone.",
+    "details": ["See how conditions change after you leave", "The truck stops when it arrives"]
+  },
+  {
+    "id": "done",
+    "target": null,
+    "title": "You are ready to go",
+    "text": "That is everything. Explore this example, or enter your own trip. You can play this guide again at any time. Drive safely.",
+    "details": []
+  }
+]
