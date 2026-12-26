@@ -1,0 +1,31 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.coverage.run]
+source = ["config", "routing"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+
+[tool.pylint.main]
+load-plugins = ["pylint_django"]
+django-settings-module = "tests.settings"
+ignore = [".venv"]
+jobs = 0
+extension-pkg-allow-list = ["tzfpy"]
+
+[tool.pylint.basic]
+# Test names already say what they check.
+no-docstring-rgx = "^(_|test_)"
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint.design]
+min-public-methods = 0
